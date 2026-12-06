@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no">
 <title>Эльза Насырова — клинический психолог, доцент НИУ ВШЭ</title>
 <meta name="description" content="Эльза Насырова, клинический психолог с 25-летним опытом. Доцент департамента психологии НИУ ВШЭ. Психотерапия травмы и расстройств личности, TFP, транзактный анализ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,11 +105,11 @@ header{position:fixed;top:14px;left:0;right:0;z-index:50;padding:0 clamp(12px,3v
   background:var(--hse);padding:2px clamp(10px,2vw,16px);border-radius:100px;
   transition:background .25s, transform .25s;
 }
-.nav-links .nav-cta a{
+.nav-links .nav-cta a,.nav-phone{
   display:flex;align-items:center;justify-content:center;min-height:24px;
   color:white;font-weight:600;line-height:1.2;
 }
-.nav-links .nav-cta a[href^="tel:"]{font-size:13px}
+.nav-phone{font-size:13px;letter-spacing:.02em;white-space:nowrap}
 .nav-links .nav-cta a:hover{text-decoration:underline}
 .nav-cta:hover{background:var(--hse-soft);transform:translateY(-1px)}
 @media (max-width:1080px){.nav-links li:not(.cta-li){display:none}}
@@ -455,6 +456,8 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.6vw,46px);lin
   align-items:stretch;
 }
 .contact-note{color:oklch(86% 0.015 240);max-width:44ch;margin-bottom:clamp(24px,4vh,36px)}
+.contact-actions{display:flex;flex-wrap:wrap;gap:var(--s-sm)}
+.contact-actions .btn{padding-inline:22px}
 .contact-rows{list-style:none;font-size:16px;margin-top:clamp(24px,4vh,36px)}
 .contact-rows li{
   display:grid;grid-template-columns:110px 1fr;gap:var(--s-md);
@@ -509,7 +512,7 @@ footer{
       <li><a href="#seminars">Семинары</a></li>
       <li class="cta-li nav-cta">
         <a href="#contact">Записаться</a>
-        <a href="tel:+79104077834">+7 (910) 407-78-34</a>
+        <span class="nav-phone">+7 (910) 407-78-34</span>
       </li>
     </ul>
   </nav>
@@ -792,9 +795,13 @@ footer{
           <div class="sec-head" style="margin-bottom:var(--s-md)">
             <h2>Записаться на консультацию</h2>
           </div>
-          <p class="contact-note">Напишите или позвоните, я отвечу лично.</p>
-          <a class="btn btn-primary" href="tel:+79104077834">+7 (910) 407-78-34</a>
+          <p class="contact-note">Напишите мне, я отвечу лично.</p>
+          <div class="contact-actions">
+            <a class="btn btn-primary" href="https://t.me/+79104077834">Telegram</a>
+            <a class="btn btn-primary" href="https://wa.me/79104077834">WhatsApp</a>
+          </div>
           <ul class="contact-rows">
+            <li><span class="contact-key">Телефон</span><span>+7 (910) 407-78-34</span></li>
             <li><span class="contact-key">Email</span><a href="mailto:elza.nasyrova@gmail.com">elza.nasyrova@gmail.com</a></li>
             <li><span class="contact-key">Кабинет</span><span>Москва, ул. Барклая, 13с1</span></li>
             <li><span class="contact-key">Метро</span><span>Багратионовская</span></li>
