@@ -367,7 +367,11 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.6vw,46px);lin
   padding:11px 0;font-size:15px;color:var(--ink);line-height:1.5;
   border-top:1px solid var(--line);break-inside:avoid;
 }
-@media (max-width:860px){.edu-wrap{grid-template-columns:1fr}.edu-photo{position:static;max-width:340px}.creds{columns:1}}
+@media (max-width:860px){
+  .edu-wrap{grid-template-columns:1fr}
+  .edu-photo{position:static;justify-self:center;width:min(100%,340px)}
+  .creds{columns:1}
+}
 
 /* certificates strip */
 .cert-note{color:var(--ink-soft);max-width:56ch;margin:-24px 0 clamp(28px,4vh,40px);font-size:clamp(15px,1.4vw,17px)}
@@ -880,6 +884,19 @@ const certLabels = {
   [degreeId]: 'Диплом МГОПУ им. М. А. Шолохова по специальности «Психология»',
   [speakerId]: 'Сертификат спикера',
 };
+// Размеры миниатюр без рамок, по номерам файлов 01–60.
+const certThumbSizes = [
+  [520,364], [366,520], [369,520], [520,358], [520,383], [365,520],
+  [354,520], [369,520], [520,339], [413,520], [390,520], [520,353],
+  [520,404], [369,520], [367,520], [387,520], [377,520], [452,520],
+  [422,520], [520,358], [371,520], [520,363], [390,520], [413,520],
+  [391,520], [390,520], [383,520], [390,520], [415,520], [415,520],
+  [390,520], [370,520], [390,520], [357,520], [368,520], [520,362],
+  [520,362], [520,293], [385,520], [392,520], [374,520], [367,520],
+  [520,370], [384,520], [520,370], [520,369], [520,358], [520,373],
+  [520,383], [520,374], [520,361], [355,520], [520,357], [375,520],
+  [520,360], [520,376], [520,369], [370,520], [520,339], [364,520],
+];
 function certFrameClass(id){
   if (id < 61) return '';
   if (id === 69) return 'cert-frame cert-frame-offset';
@@ -893,7 +910,9 @@ const certFull = certOrder.map((id, index) => ({
 }));
 certOrder.forEach((id, index) => {
   const {frameClass, alt} = certFull[index];
-  const thumb = `<img src="img/certs/thumbs/cert-${pad(id)}.jpg" loading="lazy" alt="${alt}">`;
+  const [width, height] = certThumbSizes[id - 1] ?? [];
+  const size = width ? ` width="${width}" height="${height}"` : '';
+  const thumb = `<img src="img/certs/thumbs/cert-${pad(id)}.jpg"${size} loading="lazy" alt="${alt}">`;
   const b = document.createElement('button');
   b.className = 'cert-item';
   b.innerHTML = frameClass ? `<span class="${frameClass}">${thumb}</span>` : thumb;
