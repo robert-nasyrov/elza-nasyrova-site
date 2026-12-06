@@ -389,7 +389,39 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.6vw,46px);lin
   transition:transform .3s cubic-bezier(.16,1,.3,1);
 }
 .cert-item:hover{transform:translateY(-5px)}
-.cert-item img{height:100%;width:auto;border-radius:9px;display:block}
+.cert-item > img{height:100%;width:auto;border-radius:9px}
+.cert-frame{
+  /* Убираем из кадра фон за пределами рамы, сохранённый в JPEG. */
+  --source-width:1050;
+  --source-height:1372;
+  --frame-x:2;
+  --frame-y:2;
+  --frame-width:882;
+  --frame-height:1205;
+  --frame-ratio:calc(var(--frame-width) / var(--frame-height));
+  display:block;position:relative;overflow:hidden;
+  aspect-ratio:var(--frame-ratio);
+}
+.cert-frame-landscape{
+  --source-width:1372;
+  --source-height:1050;
+  --frame-width:1205;
+  --frame-height:882;
+}
+.cert-frame-offset{
+  --source-width:1067;
+  --source-height:1389;
+  --frame-x:19;
+  --frame-y:19;
+}
+.cert-frame > img{
+  position:absolute;max-width:none;
+  left:calc(-100% * var(--frame-x) / var(--frame-width));
+  top:calc(-100% * var(--frame-y) / var(--frame-height));
+  width:calc(100% * var(--source-width) / var(--frame-width));
+  height:calc(100% * var(--source-height) / var(--frame-height));
+}
+.cert-item .cert-frame{height:100%;border-radius:9px}
 .cert-hint{font-size:13px;color:var(--ink-faint);margin-top:6px}
 
 /* seminars band */
@@ -411,8 +443,12 @@ h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.6vw,46px);lin
   padding:clamp(12px,3vw,40px);
 }
 .lb.open{display:flex}
-.lb img{
+.lb-media:not(.cert-frame){display:contents}
+.lb-media:not(.cert-frame) > img{
   max-width:min(94vw,1100px);max-height:88vh;object-fit:contain;
+}
+.lb-media.cert-frame{width:min(94vw,1100px,calc(88vh * var(--frame-ratio)))}
+.lb-media:not(.cert-frame) > img,.lb-media.cert-frame{
   border-radius:12px;box-shadow:0 30px 80px oklch(10% 0.02 258/.5);
   background:white;
 }
@@ -826,7 +862,7 @@ footer{
 <div class="lb" id="lb" role="dialog" aria-label="Просмотр изображения">
   <button class="lb-btn lb-close" id="lbClose" aria-label="Закрыть">✕</button>
   <button class="lb-btn lb-prev" id="lbPrev" aria-label="Назад">‹</button>
-  <img id="lbImg" alt="">
+  <div class="lb-media" id="lbMedia"><img id="lbImg" alt=""></div>
   <button class="lb-btn lb-next" id="lbNext" aria-label="Вперёд">›</button>
   <span class="lb-count" id="lbCount"></span>
 </div>
@@ -844,20 +880,35 @@ const certLabels = {
   [degreeId]: 'Диплом МГОПУ им. М. А. Шолохова по специальности «Психология»',
   [speakerId]: 'Сертификат спикера',
 };
-const certFull = certOrder.map(id => `img/certs/cert-${pad(id)}.jpg`);
+function certFrameClass(id){
+  if (id < 61) return '';
+  if (id === 69) return 'cert-frame cert-frame-offset';
+  if (id === 66 || id === 79) return 'cert-frame cert-frame-landscape';
+  return 'cert-frame';
+}
+const certFull = certOrder.map((id, index) => ({
+  src: `img/certs/cert-${pad(id)}.jpg`,
+  frameClass: certFrameClass(id),
+  alt: certLabels[id] ?? `Документ ${index + 1}`,
+}));
 certOrder.forEach((id, index) => {
+  const {frameClass, alt} = certFull[index];
+  const thumb = `<img src="img/certs/thumbs/cert-${pad(id)}.jpg" loading="lazy" alt="${alt}">`;
   const b = document.createElement('button');
   b.className = 'cert-item';
-  b.innerHTML = `<img src="img/certs/thumbs/cert-${pad(id)}.jpg" loading="lazy" alt="${certLabels[id] ?? `Документ ${index + 1}`}">`;
+  b.innerHTML = frameClass ? `<span class="${frameClass}">${thumb}</span>` : thumb;
   b.addEventListener('click', () => openLb(certFull, index));
   certStrip.appendChild(b);
 });
 function buildMosaic(el, prefix, ids, wide){
-  const full = ids.map(i => `img/${prefix}-${pad(i)}.jpg`);
+  const full = ids.map((id, index) => ({
+    src: `img/${prefix}-${pad(id)}.jpg`,
+    alt: `Фото ${index + 1}`,
+  }));
   ids.forEach((id, k) => {
     const b = document.createElement('button');
     b.className = wide.includes(id) ? 'wide' : '';
-    b.innerHTML = `<img src="${full[k]}" loading="lazy" alt="Фото ${k+1}">`;
+    b.innerHTML = `<img src="${full[k].src}" loading="lazy" alt="${full[k].alt}">`;
     b.addEventListener('click', () => openLb(full, k));
     el.appendChild(b);
   });
@@ -880,9 +931,16 @@ document.querySelectorAll('.mosaic-toggle').forEach(t => {
 
 /* ---- лайтбокс ---- */
 const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCount = document.getElementById('lbCount');
+const lbMedia = document.getElementById('lbMedia');
 let lbSet = [], lbIdx = 0;
 function openLb(set, idx){ lbSet = set; lbIdx = idx; renderLb(); lb.classList.add('open'); document.body.style.overflow='hidden'; }
-function renderLb(){ lbImg.src = lbSet[lbIdx]; lbCount.textContent = (lbIdx+1) + ' / ' + lbSet.length; }
+function renderLb(){
+  const {src, frameClass = '', alt} = lbSet[lbIdx];
+  lbMedia.className = frameClass ? `lb-media ${frameClass}` : 'lb-media';
+  lbImg.src = src;
+  lbImg.alt = alt;
+  lbCount.textContent = (lbIdx+1) + ' / ' + lbSet.length;
+}
 function closeLb(){ lb.classList.remove('open'); lbImg.src=''; document.body.style.overflow=''; }
 function step(d){ lbIdx = (lbIdx + d + lbSet.length) % lbSet.length; renderLb(); }
 document.getElementById('lbClose').addEventListener('click', closeLb);
